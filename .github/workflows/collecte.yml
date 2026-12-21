@@ -1,0 +1,38 @@
+name: Collecte Parkings Montpellier
+
+on:
+  schedule:
+    # S'exécute toutes les 10 minutes (format cron)
+    - cron: '*/10 * * * *'
+  # Permet aussi de lancer le script manuellement pour tester
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer la librairie requests
+        run: pip install requests
+
+      - name: Exécuter le script de collecte
+        run: python collecte.py
+
+      - name: Sauvegarder le fichier CSV dans le dépôt
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add historique_parkings.csv
+          git commit -m "Mise à jour des données parkings" || echo "Aucune nouvelle donnée"
+          git push
